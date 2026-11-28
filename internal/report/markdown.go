@@ -2,6 +2,7 @@ package report
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"strings"
 	"time"
@@ -76,8 +77,15 @@ func RenderScoreSection(w *os.File, rep *score.Report) {
 		return
 	}
 	fmt.Fprintf(w, "## 🎯 Production Readiness Score\n\n")
-	fmt.Fprintf(w, "**Score: %d%%** (%d/%d weighted points across %d criteria, grade: %s)\n\n",
-		rep.Percent, rep.PassedPoints, rep.TotalPoints, rep.Criteria, rep.Grade())
+
+	// fractional-aware point rendering (mirrors score.Report.Line)
+	pts := fmt.Sprintf("%d/%d", int(rep.PassedPoints), int(rep.TotalPoints))
+	if rep.PassedPoints != math.Trunc(rep.PassedPoints) {
+		pts = fmt.Sprintf("%.1f/%d", rep.PassedPoints, int(rep.TotalPoints))
+	}
+	fmt.Fprintf(w, "**Score:** %d%% (%s weighted points, %d criteria) · grade: **%s**\n\n",
+		rep.Percent, pts, rep.Criteria, rep.Grade())
+
 	fmt.Fprintf(w, "| Criterion | Weight | Passed | Detail |\n|---|---|---|---|\n")
 	for _, e := range rep.Entries {
 		mark := "❌"
