@@ -31,10 +31,17 @@ type Line struct {
 // readiness score. Passed/Failed is decided HERE by the check (which has
 // full context), the score package only sums up and renders.
 type ScoreImpact struct {
-	CheckName string // human-readable check title, e.g. "All Nodes Ready"
-	Passed    bool   // whether this particular criterion is satisfied
-	Detail    string // short justification shown in the breakdown
-	Weight    int    // relative importance; unset/0 is treated as 1
+	CheckName string
+	Passed    bool
+	Detail    string
+	Weight    int
+
+	// Partial credit (optional): if OutOf > 0, this criterion earns
+	// Weight * Achieved / OutOf points instead of the binary Passed
+	// value. Use for coverage-style checks (alive services, labeled
+	// namespaces, NP-covered namespaces). Keep hard criteria binary.
+	Achieved int
+	OutOf    int
 }
 
 // Result is the structured outcome of a single check.
