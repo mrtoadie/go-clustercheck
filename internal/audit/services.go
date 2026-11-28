@@ -18,9 +18,8 @@ const lbGracePeriod = 10 * time.Minute
 //   - selector matches no ready pods ("dead service", traffic black-holes)
 //   - LoadBalancer services that never received an ingress IP
 //
-// Deliberately NOT scored yet: dead services can be intentional or
-// timing artifacts. Report-only for the first weeks, then decide on
-// weighting based on real findings.
+// Scored partially: dead services reduce the "Services Alive" criterion
+// proportionally (Achieved/OutOf), so 5 dead of 25 costs less than 25 dead.
 type Services struct{}
 
 // NewServices returns the check instance.
@@ -54,6 +53,11 @@ func (Services) Run(ctx context.Context, c *kube.Client) Result {
 	var dead, lbPending []string
 	total := 0
 
+	// endpointTotal counts only services the endpoint check can actually
+	// judge: selector-based ones (ExternalName and selector-less services
+	// are excluded, they are neither alive nor dead by our definition).
+	endpointTotal := 0
+
 	for _, svc := range svcList.Items {
 		// Skip control-plane-managed services (most notably "kubernetes").
 		if svc.Meta.Name == "kubernetes" && svc.Meta.Namespace == "default" {
@@ -71,12 +75,12 @@ func (Services) Run(ctx context.Context, c *kube.Client) Result {
 						svc.Meta.Namespace, svc.Meta.Name, since.Round(time.Second)))
 			}
 		default:
-			if ready[svc.Meta.Namespace+"/"+svc.Meta.Name] {
+			if len(svc.Spec.Selector) == 0 {
+				// Hand-managed endpoints - cannot judge intent, skip.
 				continue
 			}
-			// Selector-less services have hand-managed endpoints - we
-			// cannot judge intent, so skip them.
-			if len(svc.Spec.Selector) == 0 {
+			endpointTotal++
+			if ready[svc.Meta.Namespace+"/"+svc.Meta.Name] {
 				continue
 			}
 			dead = append(dead,
@@ -103,6 +107,16 @@ func (Services) Run(ctx context.Context, c *kube.Client) Result {
 	if total == 0 {
 		res.Lines = append(res.Lines, Line{Key: "Note", Value: "no services found", Status: StatusInfo})
 	}
+
+	// Partial scoring: alive fraction of judgeable services.
+	res.Scores = append(res.Scores, ScoreImpact{
+		CheckName: "Services Alive",
+		Weight:    1,
+		Achieved:  endpointTotal - len(dead),
+		OutOf:     endpointTotal,
+		Passed:    len(dead) == 0, // fallback if endpointTotal == 0
+		Detail:    fmt.Sprintf("%d/%d selector-based services with live endpoints", endpointTotal-len(dead), endpointTotal),
+	})
 
 	return res
 }
