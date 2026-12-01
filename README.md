@@ -1,10 +1,13 @@
 # go-clustercheck
 
-![CI](https://img.shields.io/github/actions/workflow/status/mrtoadie/go-clustercheck/ci.yml?branch=main&label=CI)
-![Release](https://img.shields.io/github/v/tag/mrtoadie/go-clustercheck?label=release)
-![Go](https://img.shields.io/badge/go-1.22%2B-00ADD8?logo=go&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue)
-![License](https://img.shields.io/github/license/mrtoadie/go-clustercheck) [![Repo size](https://img.shields.io/github/repo-size/mrtoadie/go-clustercheck)](https://github.com/mrtoadie/go-clustercheck) ![GitHub Repo stars](https://img.shields.io/github/stars/mrtoadie/go-clustercheck?style=flat&label=Stars) ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/mrtoadie/go-clustercheck/total)
+![CI](https://img.shields.io/github/actions/workflow/status/mrtoadie/go-clustercheck/ci.yml?branch=main&label=CI&style=flat-square&logo=github&logoColor=white)
+![Release](https://img.shields.io/github/v/tag/mrtoadie/go-clustercheck?label=release&style=flat-square&logo=github&logoColor=white)
+![Go](https://img.shields.io/badge/go-1.22%2B-00ADD8?style=flat-square&logo=go&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-linux%20amd64%20%7C%20arm64-blue?style=flat-square&logo=linux&logoColor=white)
+![License](https://img.shields.io/github/license/mrtoadie/go-clustercheck?style=flat-square)
+[![Repo size](https://img.shields.io/github/repo-size/mrtoadie/go-clustercheck?style=flat-square)](https://github.com/mrtoadie/go-clustercheck)
+![GitHub Repo stars](https://img.shields.io/github/stars/mrtoadie/go-clustercheck?label=Stars&style=flat-square&logo=github&logoColor=white)
+![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-clustercheck/total?style=flat-square&logo=github&logoColor=white)
 
 **Kubernetes production-readiness audit as a single static Go binary.**
 Zero `client-go` dependency, structured check results, two renderers from
