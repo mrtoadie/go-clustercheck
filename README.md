@@ -284,6 +284,20 @@ for nine days.)_
 
 </details>
 
+## 🛡️ Data Handling & Cluster Safety
+
+Everything stays on your machine:
+
+- **Read-only by design** — go-clustercheck talks to the Kubernetes API
+  with `get`/`list` requests only. It never creates, patches or deletes
+  any resource.
+- **Local storage only** — reports are written to your working directory.
+  Nothing is sent anywhere: no telemetry, no analytics, no phone-home,
+  no cloud. The only network traffic is the conversation with your
+  kube-apiserver.
+- **No pods were harmed** during testing — the crashloops it detects
+  were already happening on their own. 🐛
+
 ## Roadmap
 
 - [ ] `/readyz` control-plane audit
