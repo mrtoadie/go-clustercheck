@@ -8,6 +8,7 @@
 [![Repo size](https://img.shields.io/github/repo-size/mrtoadie/go-clustercheck?style=flat-square)](https://github.com/mrtoadie/go-clustercheck)
 ![GitHub Repo stars](https://img.shields.io/github/stars/mrtoadie/go-clustercheck?label=Stars&style=flat-square&logo=github&logoColor=white)
 ![Downloads](https://img.shields.io/github/downloads/mrtoadie/go-clustercheck/total?style=flat-square&logo=github&logoColor=white)
+[![AUR](https://img.shields.io/aur/version/go-clustercheck?style=flat-square&logo=AUR&logoColor=white)](https://aur.archlinux.org/packages/go-clustercheck)
 
 **Kubernetes production-readiness audit as a single static Go binary.**
 Zero `client-go` dependency, structured check results, two renderers from
