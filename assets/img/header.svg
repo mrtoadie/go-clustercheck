@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">go-clustercheck</title>
+  <desc id="desc">A production-readiness audit: all nodes ready, a pod stability warning, an expired certificate, and a readiness score of 81 percent graded yellow</desc>
+
+  <rect width="1200" height="630" fill="#0d1117"/>
+
+  <radialGradient id="glow" cx="50%" cy="22%" r="45%">
+    <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.08"/>
+    <stop offset="100%" stop-color="#58a6ff" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- Title -->
+  <text x="600" y="112" text-anchor="middle"
+        font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace"
+        font-size="72" font-weight="bold" fill="#58a6ff">clustercheck</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="158" text-anchor="middle"
+        font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace"
+        font-size="24" fill="#8b949e">how healthy is my cluster?</text>
+
+  <!-- Report panel -->
+  <g font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <rect x="80" y="200" width="1040" height="300" rx="10" fill="#161b22" stroke="#30363d"/>
+
+    <text x="108" y="236" font-size="15" fill="#8b949e">$ clustercheck</text>
+    <line x1="108" y1="254" x2="1092" y2="254" stroke="#30363d"/>
+
+    <!-- ok row: green -->
+    <rect x="108" y="276" width="3" height="26" fill="#3fb950"/>
+    <text x="124" y="296" font-size="20" fill="#3fb950">&#10003; All Nodes Ready          4/4 ready</text>
+
+    <!-- warn row: yellow -->
+    <rect x="108" y="322" width="3" height="26" fill="#d29922"/>
+    <text x="124" y="342" font-size="20" fill="#d29922">&#9888; Pod Stability            18 above threshold, 0 crashlooping</text>
+
+    <!-- fail row: red -->
+    <rect x="108" y="368" width="3" height="26" fill="#f85149"/>
+    <text x="124" y="388" font-size="20" fill="#f85149">&#10007; Certificates Valid       1 expired, 0 expiring &lt;30d</text>
+
+    <!-- score line -->
+    <line x1="108" y1="418" x2="1092" y2="418" stroke="#30363d"/>
+    <text x="124" y="452" font-size="20" fill="#d29922">Readiness Score: 81% (18/22 weighted points, 12 criteria) [grade: yellow]</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="600" y="548" text-anchor="middle"
+        font-family="ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace"
+        font-size="16" fill="#8b949e">12 checks &#183; weighted score &#183; nothing leaves your machine</text>
+</svg>
