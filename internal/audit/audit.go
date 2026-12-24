@@ -6,6 +6,7 @@ package audit
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/mrtoadie/go-clustercheck/internal/kube"
 )
@@ -58,4 +59,12 @@ type Result struct {
 type Check interface {
 	Name() string
 	Run(ctx context.Context, c *kube.Client) Result
+}
+
+// Check plural
+func plural(n int, word string) string {
+	if n == 1 {
+		return fmt.Sprintf("1 %s", word)
+	}
+	return fmt.Sprintf("%d %ss", n, word)
 }

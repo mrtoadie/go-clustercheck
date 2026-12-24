@@ -44,6 +44,7 @@ func main() {
 		audit.NewPSA(),
 		audit.NewPDB(),
 		audit.NewQuotas(),
+		audit.NewStatefulSets(),
 		audit.NewBackup(),
 		audit.NewDaemonSets(),
 		audit.NewServices(),

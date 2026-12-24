@@ -671,3 +671,27 @@ func resolvePath(explicit string) (string, error) {
 	}
 	return filepath.Join(home, ".kube", "config"), nil
 }
+
+// StatefulSetList matches apps/v1 StatefulSets (all namespaces).
+type StatefulSetList struct {
+	Items []struct {
+		Meta ObjectMeta `json:"metadata"`
+		Spec struct {
+			Replicas *int `json:"replicas"` // nil = API default (1)
+		} `json:"spec"`
+		Status struct {
+			Replicas        int    `json:"replicas"`
+			ReadyReplicas   int    `json:"readyReplicas"`
+			CurrentRevision string `json:"currentRevision"`
+			UpdateRevision  string `json:"updateRevision"`
+		} `json:"status"`
+	} `json:"items"`
+}
+
+func (c *Client) StatefulSetsAll(ctx context.Context) (*StatefulSetList, error) {
+	var l StatefulSetList
+	if err := c.GetJSON(ctx, "/apis/apps/v1/statefulsets", &l); err != nil {
+		return nil, err
+	}
+	return &l, nil
+}
