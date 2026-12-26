@@ -69,25 +69,38 @@ Plus a **weighted readiness score** across all checks: fundamental health
 hardening items weigh 1. The weights are visible in every output, so the
 score is an explained opinion, not a magic number.
 
-## Works on any conformant cluster
+## Install
 
-The hand-rolled kubeconfig client follows the kubeconfig spec, not a
-vendor convention: `current-context` selects the context (merged
-multi-cluster configs are resolved correctly), and all four credential
-forms are supported — CA and client certificate both as inline base64
-(k3s style) and as file path (minikube/kubeadm style). Auth precedence:
-client certificate > bearer token > basic auth.
+### Arch Linux (AUR)
 
-Zero external client dependencies — tested against **k3s v1.36** and
-**minikube v1.35**.
+```bash
+yay -S clustercheck    # or: paru -S clustercheck
+```
 
-### Crashloop discrimination
+### Release binary
 
-Raw restart counts lie on clusters that get powered down every night.
-`clustercheck` requires restart count _and_ recency before flagging a
-container as ACTIVE — boot artifacts pass, real crashloops don't.
+Grab a binary from the [releases](https://github.com/mrtoadie/go-clustercheck/releases) page:
 
-→ Full reasoning and tuning: [docs/crashloop-detection.md](docs/crashloop-detection.md)
+```bash
+curl -LO https://github.com/mrtoadie/go-clustercheck/releases/latest/download/clustercheck-linux-amd64
+chmod +x clustercheck-linux-amd64
+```
+
+On a Raspberry Pi or another arm64 box use the `clustercheck-linux-arm64` asset.
+
+Both release variants (`-upx` suffix: ~60% smaller, marginally slower
+startup) are exercised on x86_64 desktops and on the ARM64 Raspberry Pi
+nodes that make up the cluster being audited.
+
+Requires a valid kubeconfig with cluster-admin-ish read permissions
+(the tool only performs GET requests).
+
+### From source
+
+```bash
+make
+./bin/clustercheck
+```
 
 ## Usage
 
@@ -112,35 +125,31 @@ expired certificate) — safe for cron jobs and pipelines.
 
 Developed on **Arch Linux** with **k3s** and **minikube** as reference environments.
 
-| Platform | Notes |
-| --- | --- |
-| ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white) | Primary development environment (x86_64) |
-| ![minikube](https://img.shields.io/badge/minikube-326CE5?style=flat-square&logo=kubernetes&logoColor=white) | Local single-node testing |
-| ![k3s](https://img.shields.io/badge/k3s-FFC61C?style=flat-square&logo=k3s&logoColor=black) | Multi-node Raspberry Pi 4 cluster |
-| ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64 / ARMv7 |
+| Platform                                                                                                                       | Notes                                    |
+| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white)               | Primary development environment (x86_64) |
+| ![minikube](https://img.shields.io/badge/minikube-326CE5?style=flat-square&logo=kubernetes&logoColor=white)                    | Local single-node testing                |
+| ![k3s](https://img.shields.io/badge/k3s-FFC61C?style=flat-square&logo=k3s&logoColor=black)                                     | Multi-node Raspberry Pi 4 cluster        |
+| ![Raspberry Pi OS](https://img.shields.io/badge/Raspberry%20Pi%20OS-A22846?style=flat-square&logo=raspberrypi&logoColor=white) | ARM64 / ARMv7                            |
 
-## Installation
+## Works on any conformant cluster
 
-Grab a binary from the [releases](../../releases) page:
+The hand-rolled kubeconfig client follows the kubeconfig spec, not a
+vendor convention: `current-context` selects the context (merged
+multi-cluster configs are resolved correctly), and all four credential
+forms are supported — CA and client certificate both as inline base64
+(k3s style) and as file path (minikube/kubeadm style). Auth precedence:
+client certificate > bearer token > basic auth.
 
-```bash
-curl -LO https://github.com/mrtoadie/go-clustercheck/releases/latest/download/clustercheck-linux-arm64
-chmod +x clustercheck-linux-arm64
-```
+Zero external client dependencies.
 
-Both release variants (`-upx` suffix: ~60% smaller, marginally slower
-startup) are exercised on x86_64 desktops and on the ARM64 Raspberry Pi
-nodes that make up the cluster being audited.
+### Crashloop discrimination
 
-Requires a valid kubeconfig with cluster-admin-ish read permissions
-(the tool only performs GET requests).
+Raw restart counts lie on clusters that get powered down every night.
+`clustercheck` requires restart count _and_ recency before flagging a
+container as ACTIVE — boot artifacts pass, real crashloops don't.
 
-Or build from source:
-
-```bash
-make
-./bin/clustercheck
-```
+→ Full reasoning and tuning: [docs/crashloop-detection.md](docs/crashloop-detection.md)
 
 ## Architecture
 
@@ -199,10 +208,10 @@ simple interface — renderers and scoring pick new checks up automatically.
 
 ## ⚠️ Pod Stability (Restarts > 5)
 
-| Status | Item       | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⚠️     | Containers | `18 above threshold, 0 crashlooping (dense + recent, top 10 shown)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ℹ️     | Details    | `cert-manager/cert-manager-cainjector-6ffc5b65d9-kj2kt (cert-manager-cainjector: 336, 9.3/day) (last 23h0m0s ago), kube-system/svclb-traefik-8d4930a1-zz5ll (lb-tcp-80: 123, 0.8/day) (last 23h0m0s ago), kube-system/svclb-traefik-8d4930a1-zz5ll (lb-tcp-443: 123, 0.8/day) (last 23h0m0s ago), kube-system/local-path-provisioner-58d557dc48-j565k (local-path-provisioner: 108, 0.9/day) (last 23h0m0s ago), kube-system/svclb-traefik-8d4930a1-x2zg5 (lb-tcp-443: 104, 0.8/day) (last 6h0m0s ago), kube-system/svclb-traefik-8d4930a1-x2zg5 (lb-tcp-80: 104, 0.8/day) (last 6h0m0s ago), dev/forgejo-6f554f4886-mc9wt (forgejo: 92, 0.9/day) (last 23h0m0s ago), kube-system/svclb-traefik-8d4930a1-78w5z (lb-tcp-80: 73, 0.8/day) (last 6h0m0s ago), kube-system/svclb-traefik-8d4930a1-78w5z (lb-tcp-443: 73, 0.8/day) (last 6h0m0s ago), kube-system/svclb-traefik-8d4930a1-pslts (lb-tcp-443: 65, 0.7/day) (last 6h0m0s ago)` |
+| Status | Item       | Value                                                                                             |
+| ------ | ---------- | ------------------------------------------------------------------------------------------------- |
+| ⚠️     | Containers | `18 above threshold, 0 crashlooping (dense + recent, top 10 shown)`                               |
+| ℹ️     | Details    | `cert-manager/cert-manager-cainjector-6ffc5b65d9-kj2kt (cert-manager-cainjector: 336, 9.3/day) …` |
 
 ## ✅ Certificates & TLS
 
@@ -295,11 +304,16 @@ Everything stays on your machine:
 - **No pods were harmed** during testing — the crashloops it detects
   were already happening on their own. 🐛
 
-## Roadmap
+## Part of the family
 
-- [ ] `/readyz` control-plane audit
-- [ ] `-o json` output
-- [ ] `--thresholds` for stricter baselines
+Part of the [**kube-tools**](https://mrtoadie.github.io/kube-tools/) collection — same look, palette and structure.
+
+- [clustercheck](https://github.com/mrtoadie/go-clustercheck)
+- [kubecontext](https://github.com/mrtoadie/go-kubecontext-switcher)
+- [kubediff](https://github.com/mrtoadie/go-kubediff)
+- [velero-manager](https://github.com/mrtoadie/go-velero-manager)
+
+More at [mrtoadie.github.io](https://mrtoadie.github.io)
 
 ## License
 
