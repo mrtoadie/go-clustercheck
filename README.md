@@ -8,21 +8,12 @@
 </div>
 
 **Kubernetes production-readiness audit as a single static Go binary.**
-Zero `client-go` dependency, structured check results, two renderers from
-one data source, and a weighted readiness score.
 
-```text
-$ ./clustercheck
+Twelve checks, two renderers from one data source, and a weighted readiness
+score — no `client-go` dependency, no shell-outs, no cluster-side components.
 
-| Pod Stability (Restarts > 5)
-  ⚠ Containers     18 above threshold, 0 crashlooping (dense + recent, top 10 shown)
-
-Readiness Score: 81% (18/22 weighted points, 12 criteria) [grade: yellow]
-──────────────────────────────
-  ✓ All Nodes Ready (w3): 4/4 ready
-  ✓ API Server Ready (w3): readyz check passed
-  ...
-```
+<img src="assets/img/clustercheck-v050.png" alt="clustercheck">
+<img src="assets/img/clustercheck-results.png" alt="clustercheck - results">
 
 ## Why
 
@@ -69,6 +60,13 @@ Plus a **weighted readiness score** across all checks: fundamental health
 hardening items weigh 1. The weights are visible in every output, so the
 score is an explained opinion, not a magic number.
 
+## Requirements
+
+- Linux (amd64 or arm64) — one static binary, no runtime dependencies
+- A valid kubeconfig with cluster-admin-ish **read** permissions
+  (the tool only performs `get`/`list` requests)
+- Nothing else: no CRDs, no agent, no chart
+
 ## Install
 
 ### Arch Linux (AUR)
@@ -77,7 +75,7 @@ score is an explained opinion, not a magic number.
 yay -S clustercheck    # or: paru -S clustercheck
 ```
 
-### Release binary
+### Prebuilt binary
 
 Grab a binary from the [releases](https://github.com/mrtoadie/go-clustercheck/releases) page:
 
@@ -91,9 +89,6 @@ On a Raspberry Pi or another arm64 box use the `clustercheck-linux-arm64` asset.
 Both release variants (`-upx` suffix: ~60% smaller, marginally slower
 startup) are exercised on x86_64 desktops and on the ARM64 Raspberry Pi
 nodes that make up the cluster being audited.
-
-Requires a valid kubeconfig with cluster-admin-ish read permissions
-(the tool only performs GET requests).
 
 ### From source
 
@@ -120,6 +115,10 @@ make
 
 Exit code is `1` if any check reported a FAIL (e.g. active crashloop,
 expired certificate) — safe for cron jobs and pipelines.
+
+## Documentation
+
+**Docs:** [Architecture](docs/architecture.md) · [Crashloop detection](docs/crashloop-detection.md)
 
 ## Tested on
 
@@ -200,12 +199,6 @@ simple interface — renderers and scoring pick new checks up automatically.
 | ⚠️     | Released PVs   | `1 - pvc-54d04e1f-662a-4008-a640-53abdd3ffbc2 (ex dev/forgejo-data)` |
 | ✅     | PVCs           | `7 total \| 0 pending`                                               |
 
-## ✅ Problem Pods (phase or container state)
-
-| Status | Item   | Value                                                         |
-| ------ | ------ | ------------------------------------------------------------- |
-| ✅     | Result | `all pods Running or Succeeded, no blocking container states` |
-
 ## ⚠️ Pod Stability (Restarts > 5)
 
 | Status | Item       | Value                                                                                             |
@@ -213,52 +206,12 @@ simple interface — renderers and scoring pick new checks up automatically.
 | ⚠️     | Containers | `18 above threshold, 0 crashlooping (dense + recent, top 10 shown)`                               |
 | ℹ️     | Details    | `cert-manager/cert-manager-cainjector-6ffc5b65d9-kj2kt (cert-manager-cainjector: 336, 9.3/day) …` |
 
-## ✅ Certificates & TLS
-
-| Status | Item        | Value                                                       |
-| ------ | ----------- | ----------------------------------------------------------- |
-| ✅     | TLS Secrets | `5 total \| 0 expired \| 0 expiring <30d \| 5 healthy`      |
-| ✅     | Next Expiry | `audiobookshelf/audiobookshelf-tls in 53 days (2027-01-17)` |
-
 ## ⚠️ Network Policies
 
 | Status | Item       | Value                                                                                              |
 | ------ | ---------- | -------------------------------------------------------------------------------------------------- |
 | ℹ️     | Policies   | `0 across 10 namespaces`                                                                           |
 | ⚠️     | Without NP | `audiobookshelf, cert-manager, dev, kube-node-lease, kube-public, monitoring, nfs-storage, velero` |
-
-## ⚠️ Pod Security Admission (PSA)
-
-| Status | Item    | Value                                                                                      |
-| ------ | ------- | ------------------------------------------------------------------------------------------ |
-| ℹ️     | Enforce | `4/10 namespaces labeled`                                                                  |
-| ℹ️     | Labeled | `audiobookshelf=baseline, cert-manager=baseline, monitoring=privileged, velero=privileged` |
-
-## ✅ Pod Disruption Budgets
-
-| Status | Item | Value          |
-| ------ | ---- | -------------- |
-| ℹ️     | PDBs | `0 configured` |
-
-## ℹ️ Resource Quotas
-
-| Status | Item    | Value                   |
-| ------ | ------- | ----------------------- |
-| ℹ️     | Quotas  | `2 across 2 namespaces` |
-| ℹ️     | Covered | `audiobookshelf, dev`   |
-
-## ✅ Backup Tooling (Velero)
-
-| Status | Item   | Value                                  |
-| ------ | ------ | -------------------------------------- |
-| ✅     | Velero | `deployment found in namespace velero` |
-
-## ✅ DaemonSet Completeness
-
-| Status | Item         | Value                                                     |
-| ------ | ------------ | --------------------------------------------------------- |
-| ℹ️     | DaemonSets   | `2 total`                                                 |
-| ✅     | Completeness | `all DaemonSets complete (current = desired = available)` |
 
 ## 🎯 Production Readiness Score
 
@@ -290,7 +243,7 @@ for nine days.)_
 
 </details>
 
-## 🛡️ Data Handling & Cluster Safety
+## Data Handling & Cluster Safety
 
 Everything stays on your machine:
 
@@ -306,12 +259,12 @@ Everything stays on your machine:
 
 ## Part of the family
 
-[![kube-tools](https://img.shields.io/badge/kube--tools-collection-58a6ff?style=flat-square)](https://mrtoadie.github.io/kube-tools/)
+Part of the [**kube-tools**](https://mrtoadie.github.io/kube-tools/) collection — same look, palette and structure.
 
-[![clustercheck](https://img.shields.io/badge/go--clustercheck-readiness%20audit-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-clustercheck)
-[![kubediff](https://img.shields.io/badge/go--kubediff-snapshot%20diff-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-kubediff)
-[![kubecontext-switcher](https://img.shields.io/badge/go--kubecontext-context%20switcher-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-kubecontext-switcher)
-[![velero-manager](https://img.shields.io/badge/go--velero--manager-backup%20tui-58a6ff?style=flat-square)](https://github.com/mrtoadie/go-velero-manager)
+- [clustercheck](https://github.com/mrtoadie/go-clustercheck)
+- [kubecontext](https://github.com/mrtoadie/go-kubecontext-switcher)
+- [kubediff](https://github.com/mrtoadie/go-kubediff)
+- [velero-manager](https://github.com/mrtoadie/go-velero-manager)
 
 More at [mrtoadie.github.io](https://mrtoadie.github.io)
 
